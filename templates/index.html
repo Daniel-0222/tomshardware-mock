@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Technology News, Reviews and Analysis{% endblock %}
+
+{% block content %}
+<div class="homepage">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-main">
+            {% if featured %}
+            <article class="hero-article">
+                <a href="{{ url_for('article_detail', slug=featured.slug) }}" class="hero-image-link">
+                    <div class="hero-image-placeholder">
+                        {% if featured.image_url %}
+                        <img src="{{ featured.image_url }}" alt="{{ featured.title | e }}" loading="lazy">
+                        {% else %}
+                        <div class="placeholder-img placeholder-img--hero">
+                            <span>{{ featured.title | e | truncate(60) }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="hero-content">
+                    {% if featured.subcategory %}
+                    <span class="article-tag">{{ featured.subcategory | e }}</span>
+                    {% endif %}
+                    <h2 class="hero-title">
+                        <a href="{{ url_for('article_detail', slug=featured.slug) }}">{{ featured.title | e }}</a>
+                    </h2>
+                    <p class="hero-synopsis">{{ featured.synopsis | e }}</p>
+                    <div class="hero-meta">
+                        <span class="article-author">
+                            By <a href="/author/{{ featured.author.slug }}">{{ featured.author.name | e }}</a>
+                        </span>
+                        <time class="article-date" datetime="{{ featured.published_date.strftime('%Y-%m-%d') }}">
+                            {{ featured.published_date.strftime('%B %d, %Y') }}
+                        </time>
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="hero-placeholder">
+                <p>No featured article available.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- News Stream Sidebar -->
+        <aside class="hero-sidebar">
+            <div class="news-stream">
+                <h3 class="news-stream-header">
+                    <span class="news-stream-label">NEWS STREAM</span>
+                    <span class="news-stream-arrow"></span>
+                </h3>
+                <ul class="news-stream-list">
+                    {% if news_stream %}
+                        {% for article in news_stream[:5] %}
+                        <li class="news-stream-item">
+                            <a href="{{ url_for('article_detail', slug=article.slug) }}">
+                                {{ article.title | e }}
+                            </a>
+                            <time datetime="{{ article.published_date.strftime('%Y-%m-%d') }}">
+                                {{ article.published_date.strftime('%B %d, %Y') }}
+                            </time>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="news-stream-item"><span>No recent news available.</span></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </aside>
+    </section>
+
+    <!-- Content Sections -->
+
+    {# Macro for rendering a section of article cards #}
+    {% macro article_section(section_title, articles, view_more_url) %}
+    <section class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">{{ section_title }}</h2>
+        </div>
+        <div class="section-articles">
+            {% if articles %}
+                {% for article in articles[:3] %}
+                <article class="article-card article-card--horizontal">
+                    <a href="{{ url_for('article_detail', slug=article.slug) }}" class="article-card-image">
+                        {% if article.image_url %}
+                        <img src="{{ article.image_url }}" alt="{{ article.title | e }}" loading="lazy">
+                        {% else %}
+                        <div class="placeholder-img placeholder-img--card">
+                            <span>{{ article.title | e | truncate(40) }}</span>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="article-card-body">
+                        {% if article.subcategory %}
+                        <span class="article-tag">{{ article.subcategory | e }}</span>
+                        {% endif %}
+                        <h3 class="article-card-title">
+                            <a href="{{ url_for('article_detail', slug=article.slug) }}">{{ article.title | e }}</a>
+                        </h3>
+                        <div class="article-card-meta">
+                            <span class="article-author">
+                                By <a href="/author/{{ article.author.slug }}">{{ article.author.name | e }}</a>
+                            </span>
+                            <time class="article-date" datetime="{{ article.published_date.strftime('%Y-%m-%d') }}">
+                                {{ article.published_date.strftime('%B %d, %Y') }}
+                            </time>
+                        </div>
+                        <p class="article-card-synopsis">{{ article.synopsis | e }}</p>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <p class="no-articles">No articles available in this section.</p>
+            {% endif %}
+        </div>
+        {% if view_more_url %}
+        <div class="section-footer">
+            <a href="{{ view_more_url }}" class="view-more-link">VIEW MORE</a>
+        </div>
+        {% endif %}
+    </section>
+    {% endmacro %}
+
+    {{ article_section("Reviews", reviews, "/reviews") }}
+    {{ article_section("Best Picks", best_picks, "/best-picks") }}
+    {{ article_section("CPUs", cpus_articles, "/cpus") }}
+    {{ article_section("GPUs", gpus_articles, "/gpus") }}
+    {{ article_section("Laptops", laptops_articles, "/laptops") }}
+    {{ article_section("Features", features, "/features") }}
+    {{ article_section("Deals", deals, "/deals") }}
+
+</div>
+{% endblock %}

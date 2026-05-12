@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title | e }}{% endblock %}
+
+{% block content %}
+<div class="listing-page">
+    <div class="listing-main">
+
+        <!-- Page Header -->
+        <header class="listing-header">
+            <h1 class="listing-title">{{ title | e }}</h1>
+            {% if description %}
+            <p class="listing-description">{{ description | e }}</p>
+            {% endif %}
+        </header>
+
+        <!-- Explore Categories -->
+        {% if explore_categories %}
+        <section class="explore-section">
+            <h2 class="explore-heading">Explore</h2>
+            <div class="explore-tags">
+                {% for cat in explore_categories %}
+                <a href="{{ cat.url if cat.url else '/search?searchTerm=' + cat.name | urlencode }}" class="explore-tag">
+                    {{ cat.name | e }}
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Article List -->
+        <section class="article-list">
+            {% if articles %}
+                {% for article in articles %}
+                <article class="article-list-item">
+                    <a href="{{ url_for('article_detail', slug=article.slug) }}" class="article-list-thumbnail">
+                        {% if article.image_url %}
+                        <img src="{{ article.image_url }}" alt="{{ article.title | e }}" loading="lazy">
+                        {% else %}
+                        <div class="placeholder-img placeholder-img--list">
+                            <span>{{ article.title | e | truncate(30) }}</span>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="article-list-content">
+                        {% if article.subcategory %}
+                        <span class="article-tag">{{ article.subcategory | e }}</span>
+                        {% endif %}
+                        <h3 class="article-list-title">
+                            <a href="{{ url_for('article_detail', slug=article.slug) }}">{{ article.title | e }}</a>
+                        </h3>
+                        <div class="article-list-meta">
+                            <span class="article-author">
+                                By <a href="/author/{{ article.author.slug }}">{{ article.author.name | e }}</a>
+                            </span>
+                            <time class="article-date" datetime="{{ article.published_date.strftime('%Y-%m-%d') }}">
+                                published {{ article.published_date.strftime('%B %d, %Y') }}
+                            </time>
+                        </div>
+                        <p class="article-list-synopsis">{{ article.synopsis | e }}</p>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <p class="no-articles">No articles found in this category.</p>
+            {% endif %}
+        </section>
+
+        <!-- Pagination -->
+        {% if pagination and pagination.total_pages > 1 %}
+        <nav class="pagination" aria-label="Page navigation">
+            <ul class="pagination-list">
+                {% if pagination.has_prev %}
+                <li>
+                    <a href="?page={{ pagination.current_page - 1 }}" class="pagination-link pagination-prev" aria-label="Previous page">&laquo;</a>
+                </li>
+                {% endif %}
+
+                {% for page_num in range(1, pagination.total_pages + 1) %}
+                    {% if page_num == pagination.current_page %}
+                    <li>
+                        <span class="pagination-link pagination-current" aria-current="page">{{ page_num }}</span>
+                    </li>
+                    {% elif page_num <= 3 or page_num >= pagination.total_pages - 1 or (page_num >= pagination.current_page - 1 and page_num <= pagination.current_page + 1) %}
+                    <li>
+                        <a href="?page={{ page_num }}" class="pagination-link">{{ page_num }}</a>
+                    </li>
+                    {% elif page_num == 4 or page_num == pagination.total_pages - 2 %}
+                    <li>
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li>
+                    <a href="?page={{ pagination.current_page + 1 }}" class="pagination-link pagination-next" aria-label="Next page">&raquo;</a>
+                </li>
+                {% endif %}
+
+                <li>
+                    <a href="?page=archives" class="pagination-link pagination-archives">Archives</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="listing-sidebar">
+        <div class="newsletter-signup">
+            <h3 class="newsletter-heading">Get Tom's Hardware's best news and in-depth reviews, straight to your inbox.</h3>
+            <form class="newsletter-form" action="/newsletter/signup" method="POST">
+                <label for="newsletter-email" class="visually-hidden">Email address</label>
+                <input type="email" id="newsletter-email" name="email" placeholder="Your Email Address" required>
+                <button type="submit" class="newsletter-submit">Sign me up</button>
+            </form>
+            <p class="newsletter-disclaimer">
+                By submitting your information you agree to the
+                <a href="/terms">Terms & Conditions</a> and
+                <a href="/privacy">Privacy Policy</a>.
+            </p>
+        </div>
+    </aside>
+</div>
+{% endblock %}

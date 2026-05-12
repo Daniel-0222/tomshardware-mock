@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ search_term | e }}"{% endblock %}
+
+{% block content %}
+<div class="search-page">
+
+    <!-- Search Header -->
+    <header class="search-header">
+        <h1 class="search-heading">SEARCH RESULTS FOR <em>"{{ search_term | e }}"</em></h1>
+    </header>
+
+    <!-- Refine Results -->
+    <section class="search-filters">
+        <h2 class="filter-heading">REFINE RESULTS</h2>
+
+        <div class="filter-group">
+            <span class="filter-label">FILTER BY ARTICLE TYPE:</span>
+            <div class="filter-buttons">
+                {% set type_filters = [
+                    ('all', 'All'),
+                    ('coupons', 'Coupons'),
+                    ('features', 'Features'),
+                    ('news', 'News'),
+                    ('reviews', 'Reviews')
+                ] %}
+                {% for type_value, type_label in type_filters %}
+                <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ type_value }}&sort={{ current_sort | default('relevant') }}"
+                   class="filter-btn {% if current_type == type_value or (not current_type and type_value == 'all') %}filter-btn--active{% endif %}">
+                    {{ type_label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label">SORT BY:</span>
+            <div class="filter-buttons">
+                <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ current_type | default('all') }}&sort=relevant"
+                   class="filter-btn {% if current_sort == 'relevant' or not current_sort %}filter-btn--active{% endif %}">
+                    Most relevant first
+                </a>
+                <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ current_type | default('all') }}&sort=newest"
+                   class="filter-btn {% if current_sort == 'newest' %}filter-btn--active{% endif %}">
+                    Newest first
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Results -->
+    <section class="search-results">
+        {% if results %}
+            {% for article in results %}
+            <article class="article-list-item">
+                <a href="{{ url_for('article_detail', slug=article.slug) }}" class="article-list-thumbnail">
+                    {% if article.image_url %}
+                    <img src="{{ article.image_url }}" alt="{{ article.title | e }}" loading="lazy">
+                    {% else %}
+                    <div class="placeholder-img placeholder-img--list">
+                        <span>{{ article.title | e | truncate(30) }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="article-list-content">
+                    {% if article.subcategory %}
+                    <span class="article-tag">{{ article.subcategory | e }}</span>
+                    {% endif %}
+                    <h3 class="article-list-title">
+                        <a href="{{ url_for('article_detail', slug=article.slug) }}">{{ article.title | e }}</a>
+                    </h3>
+                    <div class="article-list-meta">
+                        <span class="article-author">
+                            By <a href="/author/{{ article.author.slug }}">{{ article.author.name | e }}</a>
+                        </span>
+                        <time class="article-date" datetime="{{ article.published_date.strftime('%Y-%m-%d') }}">
+                            published {{ article.published_date.strftime('%B %d, %Y') }}
+                        </time>
+                    </div>
+                    <p class="article-list-synopsis">{{ article.synopsis | e }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        {% else %}
+            <div class="no-results">
+                <p>No results found for "<strong>{{ search_term | e }}</strong>". Please try a different search term.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Pagination -->
+    {% if pagination and pagination.total_pages > 1 %}
+    <nav class="pagination" aria-label="Search results pagination">
+        <ul class="pagination-list">
+            {% if pagination.has_prev %}
+            <li>
+                <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ current_type | default('all') }}&sort={{ current_sort | default('relevant') }}&page={{ pagination.current_page - 1 }}"
+                   class="pagination-link pagination-prev" aria-label="Previous page">&laquo;</a>
+            </li>
+            {% endif %}
+
+            {% for page_num in range(1, pagination.total_pages + 1) %}
+                {% if page_num == pagination.current_page %}
+                <li>
+                    <span class="pagination-link pagination-current" aria-current="page">{{ page_num }}</span>
+                </li>
+                {% elif page_num <= 3 or page_num >= pagination.total_pages - 1 or (page_num >= pagination.current_page - 1 and page_num <= pagination.current_page + 1) %}
+                <li>
+                    <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ current_type | default('all') }}&sort={{ current_sort | default('relevant') }}&page={{ page_num }}"
+                       class="pagination-link">{{ page_num }}</a>
+                </li>
+                {% elif page_num == 4 or page_num == pagination.total_pages - 2 %}
+                <li>
+                    <span class="pagination-ellipsis">&hellip;</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if pagination.has_next %}
+            <li>
+                <a href="/search?searchTerm={{ search_term | urlencode }}&type={{ current_type | default('all') }}&sort={{ current_sort | default('relevant') }}&page={{ pagination.current_page + 1 }}"
+                   class="pagination-link pagination-next" aria-label="Next page">&raquo;</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+</div>
+{% endblock %}
